@@ -1,5 +1,6 @@
 <?php
 require_once 'includes/init.php';
+check_permission('view_scores');
 require_once 'db_connect.php';
 $page_title = '成績閲覧';
 $current_page = basename(__FILE__);

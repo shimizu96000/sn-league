@@ -2,7 +2,6 @@
 require_once 'includes/init.php';
 $page_title = '麻雀TIPS管理';
 $current_page = basename(__FILE__);
-include 'includes/header.php';
 
 // 管理権限が無ければログインへ
 if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== true) {
@@ -11,7 +10,7 @@ if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== true) {
 }
 
 // TIPSの読み込み
-$tips_file = 'tips_data.json';
+$tips_file = __DIR__ . '/data/tips_data.json';
 $tips = [];
 if (file_exists($tips_file)) {
     $tips = json_decode(file_get_contents($tips_file), true) ?? [];
@@ -84,6 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+include 'includes/header.php';
 ?>
 
 <h1>麻雀TIPS管理</h1>

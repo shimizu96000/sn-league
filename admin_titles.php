@@ -1,5 +1,6 @@
 <?php
 require_once 'includes/init.php';
+check_permission('manage_system');
 $page_title = '称号管理';
 $current_page = basename(__FILE__);
 

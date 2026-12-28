@@ -1,5 +1,11 @@
 <?php
 require_once 'includes/init.php';
+if (!is_user_logged_in(false)) {
+    http_response_code(401);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['success' => false, 'error' => 'ログインが必要です'], JSON_UNESCAPED_UNICODE);
+    exit;
+}
 require_once 'db_connect.php';
 
 header('Content-Type: application/json; charset=utf-8');

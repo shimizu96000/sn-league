@@ -93,6 +93,8 @@ if (isset($valid_users[$input_id]) && $valid_users[$input_id]['password'] === $i
     $_SESSION['username'] = $input_id;
     $_SESSION['role'] = $valid_users[$input_id]['role'];
     $_SESSION['permissions'] = $valid_users[$input_id]['permissions'];
+    // 管理ページとメンテナンス中の判定に使う
+    $_SESSION['is_admin'] = in_array('manage_system', $valid_users[$input_id]['permissions'], true);
     
     // ログイン試行回数をリセット
     unset($attempts_data[$input_id]);

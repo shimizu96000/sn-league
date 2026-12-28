@@ -1,5 +1,8 @@
 <?php
 require_once 'includes/init.php';
+check_permission('manage_system');
+$page_title = '席順の編集';
+$current_page = basename(__FILE__);
 date_default_timezone_set('Asia/Tokyo');
 
 $cache_file = __DIR__ . '/data/cache_matches.csv';

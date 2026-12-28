@@ -78,6 +78,7 @@ debug_log("Final player list: " . implode(', ', $participants));
 include 'includes/header.php';
 ?>
         <h1>成績入力</h1>
+        <?php if (isset($_SESSION['error'])): ?><p class="status-message error"><?php echo htmlspecialchars($_SESSION['error']); unset($_SESSION['error']); ?></p><?php endif; ?>
         <form action="save_score.php" method="post">
             
             <?php for ($i = 0; $i < 4; $i++): ?>

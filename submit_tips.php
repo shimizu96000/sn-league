@@ -4,7 +4,7 @@ $page_title = '麻雀TIPS投稿';
 $current_page = basename(__FILE__);
 
 // TIPSの読み込み
-$tips_file = 'tips_data.json';
+$tips_file = __DIR__ . '/data/tips_data.json';
 $tips = [];
 if (file_exists($tips_file)) {
     $tips = json_decode(file_get_contents($tips_file), true) ?? [];

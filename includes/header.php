@@ -23,6 +23,7 @@
         </header>
 
         <nav class="global-nav">
+            <a href="index.php" class="nav-item">リーグ選択</a>
 <?php
 // menu_visibility.json からメニューごとの公開設定を読み込む（無ければすべて公開）
 $menu_visibility = [];

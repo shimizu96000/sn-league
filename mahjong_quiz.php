@@ -25,6 +25,8 @@ $quiz_file = __DIR__ . '/data/quiz_data.json';
 $quizzes = [];
 if (file_exists($quiz_file)) {
     $quizzes = json_decode(file_get_contents($quiz_file), true) ?? [];
+    // クイズ形式でないデータは無視する
+    $quizzes = array_values(array_filter($quizzes, fn($q) => is_array($q) && isset($q['question'], $q['options'], $q['answer'])));
 }
 
 // クイズが無い場合のフォールバック

@@ -1,11 +1,21 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    
+
+    # --- 外部から取得させないもの（PHPからの読み書きには影響しない） ---
+    # 隠しファイル（.git など）
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+    # 内部用ディレクトリ
+    RewriteRule ^(data|includes|sn-league)(/|$) - [F,L,NC]
+    # データ・設定・文書ファイル
+    RewriteRule ^(?!robots\.txt$).*\.(json|csv|sql|md|txt|log|bak|sh|ini)$ - [F,L,NC]
+    # 選手画像フォルダでは画像以外（アップロードされた .php など）を拒否
+    RewriteRule ^player_images/(?!.*\.(jpe?g|png|gif|webp)$) - [F,L,NC]
+
     # 実ファイルやディレクトリには何もしない
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d
     RewriteRule ^ - [L]
-    
+
     # .php ファイルに内部リライト
     RewriteCond %{REQUEST_FILENAME}.php -f
     RewriteRule ^(.+)$ $1.php [L]

@@ -1,5 +1,6 @@
 <?php
 require_once 'includes/init.php';
+check_permission('view_player_profile');
 $page_title = '選手プロフィール';
 $current_page = basename(__FILE__);
 

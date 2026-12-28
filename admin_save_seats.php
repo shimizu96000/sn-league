@@ -1,5 +1,6 @@
 <?php
 require_once 'includes/init.php';
+check_permission('manage_system');
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: admin_seats.php'); exit;
 }

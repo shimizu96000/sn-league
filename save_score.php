@@ -4,6 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 require_once 'includes/init.php';
 require_once 'db_connect.php';
+require_once 'includes/score_rules.php';
 
 // 権限チェック：成績入力は選手のみ
 check_permission('submit_scores');
@@ -15,10 +16,11 @@ $uma = [50, 10, -10, -30];
 
 // --- プログラム処理 ---
 
-$players_input = $_POST['players'];
-$players = [];
-foreach ($players_input as $p) {
-    $players[] = ['name' => $p['name'], 'score' => (int)$p['score']];
+$players = parse_score_input($_POST['players'] ?? null);
+if ($players === null) {
+    $_SESSION['error'] = '成績を記録できませんでした。4人とも別の選手を選び、点数の合計が100,000点になるように入力してください。';
+    header('Location: score_form.php');
+    exit();
 }
 
 // 点数で降順ソート
@@ -39,14 +41,7 @@ foreach ($score_counts as $count) {
 
 // 同点者がいれば、tie_breaker.phpへリダイレクト
 if ($has_tie) {
-    $current_player_names = array_column($players, 'name');
-    sort($current_player_names);
-    $current_combination_id = implode('-', $current_player_names);
-    
-    $_SESSION['tie_breaker_data'] = [
-        'players' => $players,
-        'combination_id' => $current_combination_id
-    ];
+    $_SESSION['tie_breaker_data'] = ['players' => $players];
     header('Location: tie_breaker.php');
     exit();
 }
@@ -66,25 +61,9 @@ foreach ($players as $index => $player) {
     ];
 }
 
-// 公式戦判定：同じプレイヤー組み合わせが過去にあるか確認
-$is_official = true;
-$current_player_names = array_column($players, 'name');
-sort($current_player_names);
-$current_combination_id = implode('-', $current_player_names);
-
+// 公式戦判定
 try {
-    $sql = "SELECT DISTINCT player_name FROM results 
-            WHERE player_name IN (?, ?, ?, ?) 
-            GROUP BY game_date 
-            HAVING COUNT(DISTINCT player_name) = 4
-            LIMIT 1";
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute($current_player_names);
-    
-    if ($stmt->rowCount() > 0) {
-        // 同じ組み合わせが過去に存在する場合は非公式
-        $is_official = false;
-    }
+    $is_official = is_official_match($pdo, array_column($players, 'name'));
 } catch (PDOException $e) {
     error_log('Database error checking official status: ' . $e->getMessage());
     // エラー時は非公式扱い（保守的）

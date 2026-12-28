@@ -3,16 +3,16 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// ログイン済みならホームページへ
+// ログイン済みならリーグ選択へ
 if (isset($_SESSION['is_logged_in']) && $_SESSION['is_logged_in']) {
-    header('Location: home.php');
+    header('Location: index.php');
     exit();
 }
 
 $error_message = $_SESSION['error_message'] ?? null;
 unset($_SESSION['error_message']); // エラーメッセージは一度表示したら消す
 
-$redirect = $_GET['redirect'] ?? 'home.php';
+$redirect = $_GET['redirect'] ?? 'index.php';
 ?>
 <!DOCTYPE html>
 <html lang="ja">

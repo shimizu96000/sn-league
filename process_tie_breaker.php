@@ -3,6 +3,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 require_once 'includes/init.php';
+check_permission('submit_scores');
 
 $tie_breaker_data = $_SESSION['tie_breaker_data'] ?? null;
 unset($_SESSION['tie_breaker_data']);
@@ -73,11 +74,17 @@ usort($final_ordered_players, function($a, $b) {
 
 // ルール設定
 require_once 'db_connect.php';
+require_once 'includes/score_rules.php';
 $start_point = 25000;
 $return_point = 30000;
 $uma = [50, 10, -10, -30];
-$match_date = $tie_breaker_data['match_date'];
-$match_type = $tie_breaker_data['match_type'];
+$match_date = date('Y-m-d H:i:s');
+try {
+    $match_type = is_official_match($pdo, array_column($players, 'name')) ? 'official' : 'unofficial';
+} catch (PDOException $e) {
+    error_log('Database error checking official status: ' . $e->getMessage());
+    $match_type = 'unofficial';
+}
 
 // 最終順位に基づいたスコア計算
 $results = [];
@@ -113,7 +120,8 @@ try {
 
 } catch (PDOException $e) {
     error_log('Database error in process_tie_breaker.php: ' . $e->getMessage());
-    $_SESSION['error'] = 'スコア保存中にエラーが発生しました: ' . $e->getMessage();
+    $_SESSION['tie_error'] = 'スコア保存中にエラーが発生しました。もう一度お試しください。';
+    $_SESSION['tie_breaker_data'] = $tie_breaker_data;
     header('Location: tie_breaker.php');
     exit();
 }

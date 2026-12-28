@@ -34,6 +34,7 @@ foreach ($players_with_ranks as $player) {
 include 'includes/header.php';
 ?>
     <h1>同点順位決定</h1>
+    <?php if (isset($_SESSION['tie_error'])): ?><p class="status-message error"><?php echo htmlspecialchars($_SESSION['tie_error']); unset($_SESSION['tie_error']); ?></p><?php endif; ?>
     <div class="tie-breaker-info">
         <p>同点者がいます。各プレイヤーの最終順位をドロップダウンから選択してください。</p>
         <p>※麻雀のルールに則り、<strong>起家（東家）に近いプレイヤーを上位</strong>にしてください。</p>
